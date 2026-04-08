@@ -1,75 +1,429 @@
 <!DOCTYPE html>
 <html>
 	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>SynerGym™ — WOD Generator</title>
 		<style>
-			body
-			{
-				background-color: #BBBBB9;
-				background-image: url('bg.png');
+			*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+			body {
+				min-height: 100vh;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-family: Arial, 'Helvetica Neue', sans-serif;
+				background: #0e0e0e;
+				background-image:
+					repeating-linear-gradient(
+						-45deg,
+						transparent,
+						transparent 18px,
+						rgba(255,255,255,0.012) 18px,
+						rgba(255,255,255,0.012) 19px
+					);
+				padding: 40px 20px;
+			}
+
+			/* ── MEMO CARD ── */
+			.memo {
+				width: 100%;
+				max-width: 700px;
+				background: #1a1a1a;
+				border: 1px solid #2c2c2c;
+				box-shadow: 0 2px 4px rgba(0,0,0,0.4), 0 24px 80px rgba(0,0,0,0.7);
+			}
+
+			/* ── LETTERHEAD ── */
+			.letterhead {
+				background: #e8320a;
+				padding: 18px 28px;
+				display: flex;
+				align-items: center;
+				gap: 16px;
+			}
+
+			.logo-mark {
+				flex-shrink: 0;
+				width: 36px;
+				height: 36px;
+				position: relative;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.logo-mark::before,
+			.logo-mark::after {
+				content: '';
+				position: absolute;
+				background: rgba(255,255,255,0.9);
+			}
+			/* horizontal barbell bar */
+			.logo-mark::before {
+				width: 36px;
+				height: 5px;
+				border-radius: 2px;
+			}
+			/* vertical line */
+			.logo-mark::after {
+				width: 5px;
+				height: 36px;
+				border-radius: 2px;
+			}
+
+			.logo-text { flex: 1; }
+
+			.company-name {
+				color: #fff;
+				font-size: 13px;
+				font-weight: 900;
+				letter-spacing: 0.18em;
+				text-transform: uppercase;
+			}
+
+			.company-tagline {
+				color: rgba(255,255,255,0.65);
+				font-size: 8.5px;
+				letter-spacing: 0.22em;
+				text-transform: uppercase;
+				margin-top: 2px;
+			}
+
+			.letterhead-badge {
+				flex-shrink: 0;
+				border: 1.5px solid rgba(255,255,255,0.4);
+				color: rgba(255,255,255,0.7);
+				font-size: 7.5px;
+				font-weight: 700;
+				letter-spacing: 0.15em;
+				text-transform: uppercase;
+				padding: 4px 8px;
+				text-align: center;
+				line-height: 1.4;
+			}
+
+			/* ── MEMO FIELDS ── */
+			.memo-meta {
+				display: grid;
+				grid-template-columns: 1fr 1fr 1fr;
+				gap: 0;
+				border-bottom: 1px solid #272727;
+			}
+
+			.meta-field {
+				padding: 10px 20px;
+				border-right: 1px solid #272727;
+				font-size: 9px;
+				color: #555;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+				line-height: 1.6;
+			}
+
+			.meta-field:last-child { border-right: none; }
+
+			.meta-field strong {
+				display: block;
+				color: #bbb;
+				font-weight: 700;
+				letter-spacing: 0.08em;
+			}
+
+			.meta-priority { color: #e8320a !important; }
+
+			/* ── SUBJECT / WOD TITLE ── */
+			.subject-block {
+				padding: 28px 28px 24px;
+				border-bottom: 1px solid #272727;
+				position: relative;
+				overflow: hidden;
+			}
+
+			.subject-block::before {
+				/* large faint watermark text */
+				content: 'GETJACKED';
+				position: absolute;
+				bottom: -10px;
+				right: -10px;
+				font-size: 72px;
+				font-weight: 900;
+				color: rgba(255,255,255,0.022);
+				letter-spacing: 0.05em;
+				text-transform: uppercase;
+				pointer-events: none;
+				user-select: none;
+			}
+
+			.subject-eyebrow {
+				font-size: 8.5px;
+				letter-spacing: 0.3em;
+				text-transform: uppercase;
+				color: #555;
+				margin-bottom: 10px;
+			}
+
+			.subject-eyebrow span { color: #e8320a; }
+
+			.wod-name {
+				font-size: 28px;
+				font-weight: 900;
+				color: #fff;
+				text-transform: uppercase;
+				letter-spacing: 0.04em;
+				line-height: 1.2;
+				padding-right: 100px;
+			}
+
+			.approved-stamp {
+				position: absolute;
+				top: 28px;
+				right: 28px;
+				border: 3px solid rgba(100,200,100,0.35);
+				color: rgba(100,200,100,0.35);
+				font-size: 9px;
+				font-weight: 900;
+				letter-spacing: 0.2em;
+				padding: 5px 9px;
+				transform: rotate(-12deg);
+				text-transform: uppercase;
+				line-height: 1.4;
 				text-align: center;
 			}
-			h1
-			{
-				color: #1F211E;
-				font-family: Futura, 'Trebuchet MS', Arial, sans-serif;
-				font-size: 27px;
-				font-style: normal;
-				font-variant: normal;
+
+			/* ── ACTION ITEMS ── */
+			.action-section {
+				padding: 24px 28px 20px;
+				border-bottom: 1px solid #272727;
+			}
+
+			.section-header {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				margin-bottom: 16px;
+			}
+
+			.section-label {
+				font-size: 8.5px;
+				letter-spacing: 0.28em;
+				text-transform: uppercase;
+				color: #e8320a;
+				white-space: nowrap;
+			}
+
+			.section-rule {
+				flex: 1;
+				height: 1px;
+				background: #272727;
+			}
+
+			.completion-pct {
+				font-size: 8.5px;
+				letter-spacing: 0.18em;
+				text-transform: uppercase;
+				color: #444;
+				white-space: nowrap;
+				transition: color 0.3s;
+			}
+
+			.completion-pct.all-done { color: #5cb85c; }
+
+			/* task rows */
+			.task-list { list-style: none; }
+
+			.task-item {
+				display: flex;
+				align-items: center;
+				gap: 14px;
+				padding: 11px 10px;
+				border-bottom: 1px solid #222;
+				cursor: pointer;
+				user-select: none;
+				transition: background 0.12s;
+				border-radius: 2px;
+			}
+
+			.task-item:last-child { border-bottom: none; }
+			.task-item:hover { background: rgba(255,255,255,0.03); }
+
+			.task-checkbox {
+				width: 14px;
+				height: 14px;
+				border: 2px solid #3a3a3a;
+				flex-shrink: 0;
+				transition: all 0.15s;
+				position: relative;
+			}
+
+			.task-item.done .task-checkbox {
+				background: #e8320a;
+				border-color: #e8320a;
+			}
+
+			.task-item.done .task-checkbox::after {
+				content: '';
+				position: absolute;
+				left: 1px;
+				top: -1px;
+				width: 5px;
+				height: 9px;
+				border: 2px solid #fff;
+				border-top: none;
+				border-left: none;
+				transform: rotate(45deg);
+			}
+
+			.task-reps {
+				font-size: 20px;
+				font-weight: 900;
+				color: #e8320a;
+				min-width: 46px;
+				text-align: right;
+				letter-spacing: -0.02em;
+				flex-shrink: 0;
+				transition: color 0.2s;
+			}
+
+			.task-item.done .task-reps { color: #333; }
+
+			.task-name {
+				flex: 1;
+				font-size: 12px;
 				font-weight: 700;
-				line-height: 25px;
+				color: #ccc;
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+				transition: all 0.2s;
 			}
-			h2
-			{
-				color: #1F211E;
-				font-family: Futura, 'Trebuchet MS', Arial, sans-serif;
-				font-size: 24px;
-				font-style: normal;
-				font-variant: normal;
-				font-weight: 500;
-				line-height: 25px;
+
+			.task-item.done .task-name {
+				color: #383838;
+				text-decoration: line-through;
+				text-decoration-color: #444;
 			}
-			h3
-			{
-				color: #1F211E;
-				font-family: Futura, 'Trebuchet MS', Arial, sans-serif;
-				font-size: 18px;
-				font-style: normal;
-				font-variant: normal;
-				font-weight: 500;
-				line-height: 18px;
+
+			.task-owner {
+				font-size: 7.5px;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+				color: #3a3a3a;
+				text-align: right;
+				line-height: 1.5;
+				flex-shrink: 0;
 			}
-			a
-			{
-				color: #1F211E;
-				font-family: Futura, 'Trebuchet MS', Arial, sans-serif;
-				font-size: 16px;
-				font-style: normal;
-				font-variant: normal;
-				font-weight: 500;
-				line-height: 25px;
+
+			.task-status {
+				display: block;
+				transition: color 0.2s;
 			}
-			.whiteboard
-			{
-				margin-top: 50px;
-				margin-left: auto;
-				margin-right: auto;
-				padding-top: 50px;
-				background-image: url('wb.png');
-				background-repeat: no-repeat;
-				width: 750px;
-				height: 540px;
+
+			.task-item.done .task-status { color: #5a5a5a; }
+
+			/* ── MOTIVATIONAL FOOTER BAND ── */
+			.motivational-band {
+				background: #161616;
+				border-top: 1px solid #222;
+				border-bottom: 1px solid #222;
+				padding: 10px 28px;
+				font-size: 8px;
+				color: #3a3a3a;
+				letter-spacing: 0.22em;
+				text-transform: uppercase;
+				text-align: center;
 			}
+
+			/* ── BOTTOM BAR ── */
+			.memo-footer {
+				padding: 14px 28px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+			}
+
+			.footer-legal {
+				font-size: 7.5px;
+				color: #333;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				line-height: 1.7;
+			}
+
+			.new-memo-btn {
+				flex-shrink: 0;
+				display: inline-block;
+				padding: 10px 22px;
+				background: #e8320a;
+				color: #fff;
+				font-family: inherit;
+				font-size: 8.5px;
+				font-weight: 900;
+				text-transform: uppercase;
+				letter-spacing: 0.22em;
+				text-decoration: none;
+				border: none;
+				cursor: pointer;
+				transition: background 0.15s;
+			}
+
+			.new-memo-btn:hover { background: #ff4a1f; }
 		</style>
 	</head>
 	<body>
-		<div class="whiteboard">
-			<h2>Today's WOD</h2>
-			<h1 id="wod-name"></h1>
-			<br/>
-			<div id="exercises"></div>
-			<br/>
-			<br/>
-			<a href="#" onclick="generate(); return false;">Need another workout?</a>
+		<div class="memo">
+
+			<!-- Letterhead -->
+			<div class="letterhead">
+				<div class="logo-mark"></div>
+				<div class="logo-text">
+					<div class="company-name">SynerGym™ Performance Solutions</div>
+					<div class="company-tagline">Human Capital Optimisation Division &nbsp;·&nbsp; Gains as a Service&trade;</div>
+				</div>
+				<div class="letterhead-badge">ISO 9001<br>CERTIFIED<br>SUFFERING</div>
+			</div>
+
+			<!-- Memo meta -->
+			<div class="memo-meta">
+				<div class="meta-field">To<strong>All Athletes (Mandatory)</strong></div>
+				<div class="meta-field">From<strong>Upper Management</strong></div>
+				<div class="meta-field">CC<strong>Your Muscles, HR Dept.</strong></div>
+				<div class="meta-field">Date<strong id="memo-date">—</strong></div>
+				<div class="meta-field">Ref<strong id="memo-ref">—</strong></div>
+				<div class="meta-field">Priority<strong class="meta-priority">Mandatory</strong></div>
+			</div>
+
+			<!-- Subject / WOD -->
+			<div class="subject-block">
+				<div class="subject-eyebrow">Re: <span>Q<span id="memo-quarter">?</span> Personalized SWOLEMAXXX System CODENAME:</span></div>
+				<div class="wod-name" id="wod-name"></div>
+				<div class="approved-stamp">Approved<br>✓</div>
+			</div>
+
+			<!-- Action items -->
+			<div class="action-section">
+				<div class="section-header">
+					<div class="section-label">Deliverables / Action Items</div>
+					<div class="section-rule"></div>
+					<div class="completion-pct" id="completion-pct">0% Complete</div>
+				</div>
+				<ul class="task-list" id="exercises"></ul>
+			</div>
+
+			<!-- Motivational band -->
+			<div class="motivational-band" id="motivational-text">
+				"Failure is not an option. It is a performance improvement opportunity."
+			</div>
+
+			<!-- Footer -->
+			<div class="memo-footer">
+				<div class="footer-legal">
+					Proprietary &amp; Confidential &nbsp;·&nbsp; SynerGym™ Performance Solutions &nbsp;·&nbsp;
+					Non-completion will be noted in your annual review
+				</div>
+				<a class="new-memo-btn" href="#" onclick="generate(); return false;">Generate New Workout</a>
+			</div>
+
 		</div>
 
 		<script>
@@ -122,13 +476,27 @@
 				"pescatarian","vegetarian","raw","organic","wang","granola","wee"
 			];
 
+			const motivationalQuotes = [
+				'"Failure is not an option. It is a performance improvement opportunity."',
+				'"Your pain is our KPI."',
+				'"Sweat equity is still equity."',
+				'"We don\'t have sick days. We have recovery sprints."',
+				'"Results-oriented suffering since 2011."',
+				'"Synergise your suffering. Leverage your lunges."',
+				'"This workout was approved by a committee."',
+				'"Please action your deliverables in a timely manner."',
+				'"Muscles: unlocked. Excuses: deprecated."',
+				'"Let\'s circle back to the burpees."',
+				'"Your gains are our metrics."',
+				'"Pain is just an unresolved ticket."',
+			];
+
 			function rand(min, max) {
 				return Math.floor(Math.random() * (max - min + 1)) + min;
 			}
 
 			function generateExercise() {
-				const minWords = 2, maxWords = 4;
-				const numWords = rand(minWords, maxWords);
+				const numWords = rand(2, 4);
 				let name = "";
 				for (let i = 0; i < numWords; i++) {
 					name += exerciseDictionary[rand(0, exerciseDictionary.length - 1)] + " ";
@@ -162,9 +530,7 @@
 						wodName += word + " ";
 					}
 
-					if (wordLength > 3) {
-						subWordCount++;
-					}
+					if (wordLength > 3) subWordCount++;
 				}
 
 				if (rand(0, 100) <= suffixPct && wodName.length < 40) {
@@ -174,19 +540,57 @@
 				return wodName.trim();
 			}
 
+			function updateCompletion() {
+				const items = document.querySelectorAll(".task-item");
+				const done  = document.querySelectorAll(".task-item.done").length;
+				const pct   = items.length ? Math.round(done / items.length * 100) : 0;
+				const el    = document.getElementById("completion-pct");
+				el.textContent = pct + "% Complete";
+				el.classList.toggle("all-done", pct === 100);
+			}
+
+			function toggleTask(id) {
+				const el = document.getElementById(id);
+				el.classList.toggle("done");
+				const status = el.querySelector(".task-status");
+				status.textContent = el.classList.contains("done") ? "Complete" : "Pending";
+				updateCompletion();
+			}
+
 			function generate() {
-				const minExercises = 3, maxExercises = 6;
-				const minReps = 1, maxReps = 5;
+				// Memo metadata
+				const now = new Date();
+				document.getElementById("memo-date").textContent =
+					now.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+				document.getElementById("memo-ref").textContent =
+					"SGP-" + String(rand(10000, 99999));
+				document.getElementById("memo-quarter").textContent =
+					Math.ceil((now.getMonth() + 1) / 3);
 
-				document.getElementById("wod-name").textContent = '"' + generateWOD() + '"';
+				// WOD name
+				document.getElementById("wod-name").textContent =
+					'"' + generateWOD().toUpperCase() + '"';
 
-				const numExercises = rand(minExercises, maxExercises);
+				// Exercises as todo items
+				const numExercises = rand(3, 6);
 				let html = "";
 				for (let i = 0; i < numExercises; i++) {
-					const numReps = rand(minReps, maxReps);
-					html += "<h3>" + numReps + "0x " + generateExercise() + "</h3>\n";
+					const id = "task-" + i;
+					const reps = rand(1, 5);
+					html += `<li class="task-item" id="${id}" onclick="toggleTask('${id}')">
+						<div class="task-checkbox"></div>
+						<span class="task-reps">${reps}0</span>
+						<span class="task-name">${generateExercise()}</span>
+						<span class="task-owner">Owner: You<span class="task-status" style="display:block">Pending</span></span>
+					</li>`;
 				}
 				document.getElementById("exercises").innerHTML = html;
+
+				// Motivational quote
+				document.getElementById("motivational-text").textContent =
+					motivationalQuotes[rand(0, motivationalQuotes.length - 1)];
+
+				updateCompletion();
 			}
 
 			generate();
