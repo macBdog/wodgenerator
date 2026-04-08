@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<style>
+			body
+			{
+				background-color: #BBBBB9;
+				background-image: url('bg.png');
+				text-align: center;
+			}
+			h1
+			{
+				color: #1F211E;
+				font-family: Futura, 'Trebuchet MS', Arial, sans-serif;
+				font-size: 27px;
+				font-style: normal;
+				font-variant: normal;
+				font-weight: 700;
+				line-height: 25px;
+			}
+			h2
+			{
+				color: #1F211E;
+				font-family: Futura, 'Trebuchet MS', Arial, sans-serif;
+				font-size: 24px;
+				font-style: normal;
+				font-variant: normal;
+				font-weight: 500;
+				line-height: 25px;
+			}
+			h3
+			{
+				color: #1F211E;
+				font-family: Futura, 'Trebuchet MS', Arial, sans-serif;
+				font-size: 18px;
+				font-style: normal;
+				font-variant: normal;
+				font-weight: 500;
+				line-height: 18px;
+			}
+			a
+			{
+				color: #1F211E;
+				font-family: Futura, 'Trebuchet MS', Arial, sans-serif;
+				font-size: 16px;
+				font-style: normal;
+				font-variant: normal;
+				font-weight: 500;
+				line-height: 25px;
+			}
+			.whiteboard
+			{
+				margin-top: 50px;
+				margin-left: auto;
+				margin-right: auto;
+				padding-top: 50px;
+				background-image: url('wb.png');
+				background-repeat: no-repeat;
+				width: 750px;
+				height: 540px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="whiteboard">
+			<h2>Today's WOD</h2>
+			<h1 id="wod-name"></h1>
+			<br/>
+			<div id="exercises"></div>
+			<br/>
+			<br/>
+			<a href="#" onclick="generate(); return false;">Need another workout?</a>
+		</div>
+
+		<script>
+			const exerciseDictionary = [
+				"kipping","raise","push","bench","barbell","dumbell","squat","press","arm","knee",
+				"leg","back","front","row","pretend","excuse","dip","ring","stretch","skullcrusher",
+				"curl","pulldown","strict","lateral","side","lift","walk","box","jump","shrug",
+				"clean","clench","pull-down","prance","pose","sprint","flex","bounce","surprise",
+				"poor-form","bidirectional","snatch","low","snap","dangerous","lunge","kick","punch",
+				"dive","lick","sniff","kettlebell","throw","thruster","swing","rope","wall-ball","mirin"
+			];
+
+			const phraseDictionary = [
+				"the taming of the shrew","it must be love","farmer joe and farmer jane",
+				"a fly in the ointment","golden girls","back to the future","jurassic park",
+				"the chronicles of narnia","oh damn, did you see that girl","pumping iron",
+				"gangster's paradise","attack of the clones","curls in the squat rack",
+				"the road less travelled","you take the high road","the hunt for red october",
+				"you will know us by the trail of dead","for our love is like the wind",
+				"wuthering heights","murder on the dance floor","lifes a bitch and then you die",
+				"saving private ryan","video killed the radio star","breakfast at tiffanys",
+				"who's afraid of virginia woolf","wutang clan aint nothin to fuck with",
+				"it takes a nation of millions","twenty years a slave","raiders of the lost ark",
+				"big boy and andre 3000 present: outkast","glass and a half of full cream chocolate",
+				"this monkeys gone to heaven","three dollar bill yall","cmon get happy",
+				"its a wonderful world","on the good ship lollypop",
+				"going gets tough, the tough get going","persistance beats resistance",
+				"return of the jedi","the taking of the pelham 123","all dogs go to heaven",
+				"the good, the bad, the ugly","terminator 2: judgement day","meet the fockers",
+				"push it to the limit","babe 2: a pig in the city","fried green tomatoes",
+				"this is how we do it","slingdingers on patrol","smells like teen spirit",
+				"weeties: breakfast of champions","eye of the tiger","pokemon: gotta catch em all",
+				"ferris bueller's day off","sleepless in seattle","a night at the museum",
+				"one flew over the cuckoo's nest","eagles of death metal","how I met your mother",
+				"the lost art of secrets","bird in the hand worth two in the bush",
+				"credence clearwater revival","crouching tiger, hidden dragon",
+				"I can't believe it's not butter","and justice for all",
+				"the boys are back in town","90% of the time, it works everytime"
+			];
+
+			const substituteDictionary = [
+				"bae","rekt","hella","basic","shade","sickening","AF","squad","FOMO","lit",
+				"turd","gag","goof","chicken","booger","goober","fleek","quads","pecs","hamstrings",
+				"dick","bitch","cockroach","dirt","poo","fart","putrid","flaps","mucous","burger",
+				"butts","netflix","chill","bum","ass","crack","dingleberry","crumpet","fishsticks",
+				"hoo-rah","mcpickle","prick","queef","choad","beef","gristle","grunt","chunt",
+				"grundle","taint","jazzcassette","YOLO","goals","gains","chunder","sperm","fluid",
+				"clown","honk","skidmarks","pong","suckfest","perforated","twerk","wild","vanity",
+				"cult","lycra","paleo","kale","vegan","protein","keto","gluten-free","lacto-ovo",
+				"pescatarian","vegetarian","raw","organic","wang","granola","wee"
+			];
+
+			function rand(min, max) {
+				return Math.floor(Math.random() * (max - min + 1)) + min;
+			}
+
+			function generateExercise() {
+				const minWords = 2, maxWords = 4;
+				const numWords = rand(minWords, maxWords);
+				let name = "";
+				for (let i = 0; i < numWords; i++) {
+					name += exerciseDictionary[rand(0, exerciseDictionary.length - 1)] + " ";
+				}
+				return name.trim();
+			}
+
+			function generateWOD() {
+				const smallestWordToSubstitute = 3;
+				const maxSubstituteWords = 4;
+				const substitutionPct = 49;
+				const suffixPct = 32;
+
+				const phrase = phraseDictionary[rand(0, phraseDictionary.length - 1)];
+				const words = phrase.split(" ");
+
+				let wodName = "";
+				let subWordCount = 0;
+				let substitutionCount = 0;
+
+				for (const word of words) {
+					const wordLength = word.length;
+					const randomSubstitution = rand(0, 100) <= substitutionPct && wordLength > smallestWordToSubstitute;
+					const atLeastOneSubstitution = subWordCount > 1 && substitutionCount === 0 && wordLength >= smallestWordToSubstitute;
+					const substitutionsAvail = substitutionCount < maxSubstituteWords;
+
+					if (substitutionsAvail && (randomSubstitution || atLeastOneSubstitution)) {
+						wodName += substituteDictionary[rand(0, substituteDictionary.length - 1)] + " ";
+						substitutionCount++;
+					} else {
+						wodName += word + " ";
+					}
+
+					if (wordLength > 3) {
+						subWordCount++;
+					}
+				}
+
+				if (rand(0, 100) <= suffixPct && wodName.length < 40) {
+					wodName += rand(0, 2) < 1 ? " AMRAP " : " (for time) ";
+				}
+
+				return wodName.trim();
+			}
+
+			function generate() {
+				const minExercises = 3, maxExercises = 6;
+				const minReps = 1, maxReps = 5;
+
+				document.getElementById("wod-name").textContent = '"' + generateWOD() + '"';
+
+				const numExercises = rand(minExercises, maxExercises);
+				let html = "";
+				for (let i = 0; i < numExercises; i++) {
+					const numReps = rand(minReps, maxReps);
+					html += "<h3>" + numReps + "0x " + generateExercise() + "</h3>\n";
+				}
+				document.getElementById("exercises").innerHTML = html;
+			}
+
+			generate();
+		</script>
+	</body>
+</html>
