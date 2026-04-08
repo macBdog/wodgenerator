@@ -461,8 +461,18 @@
 				"the lost art of secrets","bird in the hand worth two in the bush",
 				"credence clearwater revival","crouching tiger, hidden dragon",
 				"I can't believe it's not butter","and justice for all",
-				"the boys are back in town","90% of the time, it works everytime"
-			];
+				"the boys are back in town","90% of the time, it works everytime",
+				"Mad Max: Fury Road", "Everything Everywhere All At Once",
+				"The Grand Budapest Hotel", "The Wolf of Wall Street",
+				"Portrait of a Lady on Fire", "Spider-Man: Into the Spider-Verse",
+				"Dune: Part One", "Top Gun: Maverick",
+				"Three Billboards Outside Ebbing, Missouri",
+				"La La Land", "The Social Network",
+				"oh my sweet summer child","the night is dark and full of terrors",
+				"he's just not into you","you know nothing, jon snow","the winter is coming",
+				"Prince of Persia: The Sands of Time","the princess bride","the shape of water",
+				"Panic! at the Disco", "5 seconds of Summer"
+			]; 
 
 			const substituteDictionary = [
 				"bae","rekt","hella","basic","shade","sickening","AF","squad","FOMO","lit",
@@ -512,29 +522,31 @@
 
 				const phrase = phraseDictionary[rand(0, phraseDictionary.length - 1)];
 				const words = phrase.split(" ");
-
-				let wodName = "";
-				let subWordCount = 0;
+				const result = [...words];
 				let substitutionCount = 0;
 
-				for (const word of words) {
-					const wordLength = word.length;
-					const randomSubstitution = rand(0, 100) <= substitutionPct && wordLength > smallestWordToSubstitute;
-					const atLeastOneSubstitution = subWordCount > 1 && substitutionCount === 0 && wordLength >= smallestWordToSubstitute;
-					const substitutionsAvail = substitutionCount < maxSubstituteWords;
-
-					if (substitutionsAvail && (randomSubstitution || atLeastOneSubstitution)) {
-						wodName += substituteDictionary[rand(0, substituteDictionary.length - 1)] + " ";
+				// Random substitution pass
+				for (let i = 0; i < words.length; i++) {
+					if (substitutionCount >= maxSubstituteWords) break;
+					if (words[i].length > smallestWordToSubstitute && rand(0, 100) <= substitutionPct) {
+						result[i] = substituteDictionary[rand(0, substituteDictionary.length - 1)];
 						substitutionCount++;
-					} else {
-						wodName += word + " ";
 					}
-
-					if (wordLength > 3) subWordCount++;
 				}
 
+				// Guarantee at least one substitution
+				if (substitutionCount === 0) {
+					const eligible = words.map((w, i) => i).filter(i => words[i].length >= smallestWordToSubstitute);
+					if (eligible.length > 0) {
+						const i = eligible[rand(0, eligible.length - 1)];
+						result[i] = substituteDictionary[rand(0, substituteDictionary.length - 1)];
+					}
+				}
+
+				let wodName = result.join(" ");
+
 				if (rand(0, 100) <= suffixPct && wodName.length < 40) {
-					wodName += rand(0, 2) < 1 ? " AMRAP " : " (for time) ";
+					wodName += rand(0, 2) < 1 ? " AMRAP" : " (for time)";
 				}
 
 				return wodName.trim();
